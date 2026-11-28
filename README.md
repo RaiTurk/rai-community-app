@@ -12,9 +12,9 @@ Get the latest build from [Releases](https://github.com/RaiTurk/rai-community-ap
 
 | Computer | File |
 |---|---|
-| Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.0-setup.exe` |
-| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.0-macOS-arm64.zip` |
-| Mac with an Intel processor | `Rai-Community-0.6.0-macOS-x64.zip` |
+| Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.1-setup.exe` |
+| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.1-macOS-arm64.zip` |
+| Mac with an Intel processor | `Rai-Community-0.6.1-macOS-x64.zip` |
 
 SHA-256 checksums are listed in the release notes.
 
@@ -28,7 +28,7 @@ SHA-256 checksums are listed in the release notes.
 
 These are test builds.
 
-- Version 0.6.0 starts a new network. Memberships and profiles from 0.5 and earlier do not carry over; you join with a new identity.
+- Version 0.6 starts a new network. Memberships and profiles from 0.5 and earlier do not carry over; you join with a new identity.
 - To join, at least one device that already holds the community has to be online.
 - Write down your recovery code and keep it somewhere other than the computer. Nobody else can restore your membership.
 - The Mac builds have not been tested on a real Mac yet. If you try one, please tell us how it went in [Issues](https://github.com/RaiTurk/rai-community-app/issues).

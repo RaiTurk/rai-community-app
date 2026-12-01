@@ -1,0 +1,75 @@
+name: Build Linux DEB packages
+
+on:
+  push:
+    branches: [main, linux-deb]
+    paths:
+      - '.github/workflows/linux-deb.yml'
+      - 'linux-build-input-*.zip'
+      - 'linux-build-input-*.zip.sha256'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: DEB (${{ matrix.deb_arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            node_arch: x64
+            deb_arch: amd64
+          - runner: ubuntu-24.04-arm
+            node_arch: arm64
+            deb_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      RAI_VERSION: '0.6.2'
+      DEB_ARCH: ${{ matrix.deb_arch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and unpack the release payload
+        run: |
+          bundle="linux-build-input-${RAI_VERSION}.zip"
+          sha256sum -c "$bundle.sha256"
+          unzip -q "$bundle" -d build-input
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          architecture: ${{ matrix.node_arch }}
+          cache: npm
+          cache-dependency-path: build-input/package-lock.json
+      - name: Install pinned build dependencies
+        working-directory: build-input
+        run: |
+          npm ci --no-audit --no-fund
+          ./node_modules/.bin/install-electron
+      - name: Build the native Debian package
+        run: bash build-input/package-deb.sh "$DEB_ARCH" "$PWD/out"
+      - name: Install and verify the desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth x11-utils dbus-daemon "./out/rai-community_${RAI_VERSION}_${DEB_ARCH}.deb"
+          test "$(stat -c '%a %U %G' /opt/rai-community/chrome-sandbox)" = '4755 root root'
+          /opt/rai-community/resources/assets/holochain --version
+          /opt/rai-community/resources/assets/lair-keystore --version
+          dbus-run-session -- xvfb-run -a bash build-input/smoke-desktop.sh
+      - name: Check setup, signing and profile persistence
+        run: |
+          node build-input/smoke-runtime.cjs /opt/rai-community/rai-community /opt/rai-community/resources/assets "out/SMOKE-linux-${DEB_ARCH}.json"
+          (cd out && sha256sum -c ./*.deb.sha256)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rai-Community-Linux-${{ matrix.deb_arch }}
+          path: |
+            out/*.deb
+            out/*.sha256
+            out/SMOKE-linux-*.json
+          compression-level: 0
+          if-no-files-found: error

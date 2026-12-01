@@ -47,7 +47,9 @@ jobs:
           cache-dependency-path: build-input/package-lock.json
       - name: Install pinned build dependencies
         working-directory: build-input
-        run: npm ci --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund
+          ./node_modules/.bin/install-electron
       - name: Build the native Debian package
         run: bash build-input/package-deb.sh "$DEB_ARCH" "$PWD/out"
       - name: Install and verify the desktop

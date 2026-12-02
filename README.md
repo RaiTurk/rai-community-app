@@ -8,15 +8,15 @@ This is an independent community project. It is not an official Holochain releas
 
 ## Download
 
-Get the latest build from [Releases](https://github.com/RaiTurk/rai-community-app/releases/latest). The Linux packages are in the [Linux 0.6.2 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.2-linux).
+Get the current build from the [0.6.4 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.4). The Linux packages are in the [Linux 0.6.4 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.4-linux).
 
 | Computer | File |
 |---|---|
-| Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.1-setup.exe` |
-| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.1-macOS-arm64.zip` |
-| Mac with an Intel processor | `Rai-Community-0.6.1-macOS-x64.zip` |
-| Linux, 64-bit Intel or AMD (Debian, Ubuntu, Kali) | `rai-community_0.6.2_amd64.deb` |
-| Linux, 64-bit ARM (Debian, Ubuntu) | `rai-community_0.6.2_arm64.deb` |
+| Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.4-setup.exe` |
+| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.4-macOS-arm64.zip` |
+| Mac with an Intel processor | `Rai-Community-0.6.4-macOS-x64.zip` |
+| Linux, 64-bit Intel or AMD (Debian, Ubuntu, Kali) | `rai-community_0.6.4_amd64.deb` |
+| Linux, 64-bit ARM (Debian, Ubuntu) | `rai-community_0.6.4_arm64.deb` |
 
 SHA-256 checksums are listed in the release notes. Each Linux package also comes with a `.sha256` file.
 
@@ -26,11 +26,11 @@ SHA-256 checksums are listed in the release notes. Each Linux package also comes
 
 **macOS 12 or newer:** unzip the file and drag *Rai Community.app* to Applications. The app has no Apple Developer ID signature and is not notarized, so macOS will block the first launch. If you trust the download, try to open it once, then go to *System Settings* → *Privacy & Security* and click *Open Anyway*. Managed Macs may not allow this. Apple explains the steps [here](https://support.apple.com/en-us/102445).
 
-**Linux (Debian, Ubuntu, Kali):** download the `.deb` file for your computer and its `.sha256` file from the [Linux release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.2-linux). In the folder where you saved them, run:
+**Linux (Debian, Ubuntu, Kali):** download the `.deb` file for your computer and its `.sha256` file from the [Linux release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.4-linux). In the folder where you saved them, run:
 
 ```
-sha256sum -c rai-community_0.6.2_amd64.deb.sha256
-sudo apt install ./rai-community_0.6.2_amd64.deb
+sha256sum -c rai-community_0.6.4_amd64.deb.sha256
+sudo apt install ./rai-community_0.6.4_amd64.deb
 ```
 
 On an ARM computer use `arm64` instead of `amd64` in both file names. Then open *Rai Community* from the application menu. The package is not signed by a distribution repository.
@@ -39,10 +39,10 @@ On an ARM computer use `arm64` instead of `amd64` in both file names. Then open 
 
 These are test builds.
 
-- Version 0.6 starts a new network. Memberships and profiles from 0.5 and earlier do not carry over; you join with a new identity.
+- Version 0.6 starts a new network. Memberships and profiles from 0.5 and earlier do not carry over; you join with a new identity. Installing 0.6.4 over 0.6.0, 0.6.1 or 0.6.2 keeps your membership, profile and history.
 - To join, at least one device that already holds the community has to be online.
 - Write down your recovery code and keep it somewhere other than the computer. Nobody else can restore your membership.
-- The Linux packages were built and checked on GitHub's Ubuntu 24.04 machines. The amd64 package also runs on Kali Linux 2025.4 and joins the same network as the other computers. The arm64 package has not been tried on real hardware yet.
+- The Linux packages were built and checked on GitHub's Ubuntu 24.04 machines. The 0.6.2 amd64 package ran on Kali Linux 2025.4 and joined the same network as the other computers; 0.6.4 has not been tried there yet. The arm64 package has not been tried on real hardware yet.
 - The Mac builds have not been tested on a real Mac yet. If you try one, please tell us how it went in [Issues](https://github.com/RaiTurk/rai-community-app/issues).
 
 ## Contact

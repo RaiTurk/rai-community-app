@@ -28,7 +28,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
-      RAI_VERSION: '0.6.2'
+      RAI_VERSION: '0.6.4'
       DEB_ARCH: ${{ matrix.deb_arch }}
     steps:
       - uses: actions/checkout@v6

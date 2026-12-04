@@ -1,0 +1,111 @@
+name: Build Rai Community Linux 0.6.5
+
+on:
+  push:
+    branches: [linux-0.6.5]
+    paths:
+      - '.github/workflows/linux-065.yml'
+      - 'linux-build-input-0.6.5.zip*'
+
+permissions:
+  contents: read
+
+env:
+  RAI_VERSION: '0.6.5'
+
+jobs:
+  deb:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            node_arch: x64
+            deb_arch: amd64
+          - runner: ubuntu-24.04-arm
+            node_arch: arm64
+            deb_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      DEB_ARCH: ${{ matrix.deb_arch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and unpack the release payload
+        run: |
+          bundle="linux-build-input-${RAI_VERSION}.zip"
+          sha256sum -c "$bundle.sha256"
+          unzip -q "$bundle" -d build-input
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          architecture: ${{ matrix.node_arch }}
+          cache: npm
+          cache-dependency-path: build-input/package-lock.json
+      - name: Install pinned build dependencies
+        working-directory: build-input
+        run: |
+          npm ci --no-audit --no-fund
+          ./node_modules/.bin/install-electron
+      - name: Build the native Debian package
+        run: bash build-input/package-deb.sh "$DEB_ARCH" "$PWD/out"
+      - name: Install and verify the desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth x11-utils dbus-daemon "./out/rai-community_${RAI_VERSION}_${DEB_ARCH}.deb"
+          test "$(stat -c '%a %U %G' /opt/rai-community/chrome-sandbox)" = '4755 root root'
+          /opt/rai-community/resources/assets/holochain --version
+          /opt/rai-community/resources/assets/lair-keystore --version
+          dbus-run-session -- xvfb-run -a bash build-input/smoke-desktop.sh
+      - name: Check setup, signing and profile persistence
+        run: |
+          node build-input/smoke-runtime.cjs /opt/rai-community/rai-community /opt/rai-community/resources/assets "out/SMOKE-linux-${DEB_ARCH}.json"
+          (cd out && sha256sum -c ./*.deb.sha256)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rai-Community-Linux-${{ matrix.deb_arch }}
+          path: |
+            out/*.deb
+            out/*.sha256
+            out/SMOKE-linux-*.json
+          compression-level: 0
+          if-no-files-found: error
+  draft:
+    needs: deb
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Rai-Community-Linux-*
+          path: release-files
+          merge-multiple: true
+      - name: Prepare the Linux prerelease draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release-files
+          for arch in amd64 arm64; do
+            name="rai-community_${RAI_VERSION}_$arch.deb"
+            sha256sum -c "$name.sha256"
+            test "$(dpkg-deb -f "$name" Version)" = "$RAI_VERSION"
+            test "$(dpkg-deb -f "$name" Architecture)" = "$arch"
+          done
+          cat > release-notes.md <<'NOTES'
+          Rai Community 0.6.5 for Linux is a community test build for Debian-based systems. Choose **amd64** for 64-bit Intel or AMD and **arm64** for 64-bit ARM. Both packages were installed and smoke-tested on native Ubuntu 24.04 runners.
+
+          This release includes updated profiles, formatted and paginated announcements, and fixes for duplicate X verification requests and the administrator permissions form. It uses the same 0.6.x network as [Windows 0.6.5](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.5) and [macOS 0.6.5](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.5-macos). Installing over an older 0.6.x release keeps your per-user profile and membership.
+
+          Download the DEB and its SHA-256 file to the same directory. For amd64, run:
+
+              sha256sum -c rai-community_0.6.5_amd64.deb.sha256
+              sudo apt install ./rai-community_0.6.5_amd64.deb
+
+          Replace amd64 with arm64 on an ARM system. Open Rai Community from the application menu as your regular user.
+
+          This is an independent community project.
+          NOTES
+          gh release create v0.6.5-linux ./*.deb ./*.deb.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title 'Rai Community 0.6.5 for Linux' --notes-file release-notes.md

@@ -2,23 +2,23 @@
 
 Rai Community is a desktop app for people who want to help Holochain grow. Members join one shared community, follow announcements and keep the network alive by leaving the app open. The home screen shows how long the community has stayed online without a break and how many devices are holding it right now.
 
-It runs on [Holochain](https://www.holochain.org/) 0.7.1. There is no central server that holds the data: members' devices keep copies of the community records and check each other's work.
+It runs on [Holochain](https://www.holochain.org/) 0.7.2. There is no central server that holds the data: members' devices keep copies of the community records and check each other's work.
 
 This is an independent community project. It is not an official Holochain release and is not affiliated with the Holochain Foundation.
 
 ## Download
 
-Choose the 0.6.8 community test build for [Windows](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.8), [macOS](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.8-macos), or [Linux](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.8-linux).
+Choose the 0.6.9 community test build for [Windows](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9), [macOS](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9-macos), or [Linux](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9-linux).
 
 | Computer | File |
 |---|---|
-| Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.8-setup.exe` |
-| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.8-macOS-arm64.zip` |
-| Mac with an Intel processor | `Rai-Community-0.6.8-macOS-x64.zip` |
-| Linux, 64-bit Intel or AMD (Debian, Ubuntu, Kali) | `rai-community_0.6.8_amd64.deb` |
-| Linux, 64-bit ARM (Debian, Ubuntu) | `rai-community_0.6.8_arm64.deb` |
+| Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.9-setup.exe` |
+| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.9-macOS-arm64.zip` |
+| Mac with an Intel processor | `Rai-Community-0.6.9-macOS-x64.zip` |
+| Linux, 64-bit Intel or AMD (Debian, Ubuntu, Kali) | `rai-community_0.6.9_amd64.deb` |
+| Linux, 64-bit ARM (Debian, Ubuntu) | `rai-community_0.6.9_arm64.deb` |
 
-Each release includes SHA-256 checksums. The macOS release also offers a DMG for each architecture. Version 0.6.7 was withdrawn; 0.6.8 includes its changes.
+Each release includes SHA-256 checksums. The macOS release also offers a DMG for each architecture. 0.6.9 changes only the Holochain runtime (0.7.1 to 0.7.2), so the app starts in seconds again.
 
 ## Install
 
@@ -26,11 +26,11 @@ Each release includes SHA-256 checksums. The macOS release also offers a DMG for
 
 **macOS 12 or newer:** open the DMG or extract the ZIP, then drag *Rai Community.app* to Applications. The app has no Apple Developer ID signature and is not notarized, so macOS may block the first launch. If you trust the download, try to open it once, then go to *System Settings* → *Privacy & Security* and click *Open Anyway*. Managed Macs may not allow this. Apple explains the steps [here](https://support.apple.com/en-us/102445).
 
-**Linux (Debian, Ubuntu, Kali):** download the `.deb` file for your computer and its `.sha256` file from the [Linux release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.8-linux). In the folder where you saved them, run:
+**Linux (Debian, Ubuntu, Kali):** download the `.deb` file for your computer and its `.sha256` file from the [Linux release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9-linux). In the folder where you saved them, run:
 
 ```
-sha256sum -c rai-community_0.6.8_amd64.deb.sha256
-sudo apt install ./rai-community_0.6.8_amd64.deb
+sha256sum -c rai-community_0.6.9_amd64.deb.sha256
+sudo apt install ./rai-community_0.6.9_amd64.deb
 ```
 
 On an ARM computer use `arm64` instead of `amd64` in both file names. Then open *Rai Community* from the application menu. The package is not signed by a distribution repository.
@@ -40,8 +40,8 @@ On an ARM computer use `arm64` instead of `amd64` in both file names. Then open 
 These are test builds.
 
 - Version 0.6 starts a new network. Memberships and profiles from 0.5 and earlier do not carry over; you join with a new identity. Installing a newer 0.6.x release over an earlier one keeps your membership, profile and history.
-- Starting can take several minutes. As the shared data grows, Holochain needs longer to start, mostly after a restart. 0.6.8 waits up to 20 minutes and says that it is still starting; earlier versions gave up after two minutes.
-- Closing the window keeps the app running in the notification area (menu bar on a Mac). Use its icon to open it or quit. In Settings you can let it start when you sign in and remember the password on this device; both are off by default. A running app does not have to start again, so this is the easiest way to avoid the wait.
+- Updating to 0.6.9 is one-way. Its first start adds a database index to your local data; after that, 0.6.9 and earlier cannot open the profile. Devices on 0.6.9 still work with 0.6.9 devices, but on 0.6.9 starting takes several minutes on a device that keeps a full copy.
+- Closing the window keeps the app running in the notification area (menu bar on a Mac). Use its icon to open it or quit. In Settings you can let it start when you sign in and remember the password on this device; both are off by default. A running app keeps holding the community while its window is closed.
 - To join, at least one device that already holds the community has to be online.
 - Write down your recovery code and keep it somewhere other than the computer. Nobody else can restore your membership.
 - The Linux packages were built and checked on GitHub's Ubuntu 24.04 machines. The 0.6.2 amd64 package ran on Kali Linux 2025.4 and joined the same network as the other computers. The arm64 package has not been tried on real hardware yet.
@@ -49,7 +49,7 @@ These are test builds.
 
 ## Volunteer node
 
-For an always-on machine without the desktop app (a home server, a Raspberry Pi with a 64-bit OS), the [Linux 0.6.8 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.8-linux) has headless node kits for x64 and arm64. They need Node.js 24 or later; the guide and a systemd example are inside each kit. A node joins as its own member, separate from your desktop app. The kits were checked on Ubuntu 24.04 in GitHub Actions and have not run on a real home server yet.
+For an always-on machine without the desktop app (a home server, a Raspberry Pi with a 64-bit OS), the [Linux 0.6.9 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9-linux) has headless node kits for x64 and arm64. They need Node.js 24 or later; the guide and a systemd example are inside each kit. A node joins as its own member, separate from your desktop app. The kits were checked on Ubuntu 24.04 in GitHub Actions and have not run on a real home server yet.
 
 ## Antivirus warnings
 

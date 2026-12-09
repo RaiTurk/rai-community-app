@@ -2,7 +2,7 @@ name: Check Linux node kits
 
 on:
   push:
-    branches: [main, linux-node-kit]
+    branches: [main, linux-node-kit, linux-node-kit-0.6.8]
     paths:
       - '.github/workflows/linux-node-kit.yml'
       - 'node-kit-linux-*.tar.gz'
@@ -26,8 +26,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     env:
-      RAI_VERSION: '0.6.7'
-      KIT: node-kit-linux-${{ matrix.arch }}-0.6.7
+      RAI_VERSION: '0.6.8'
+      KIT: node-kit-linux-${{ matrix.arch }}-0.6.8
     steps:
       - uses: actions/checkout@v6
         with:

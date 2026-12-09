@@ -1,0 +1,73 @@
+name: Check Linux node kits
+
+on:
+  push:
+    branches: [main, linux-node-kit]
+    paths:
+      - '.github/workflows/linux-node-kit.yml'
+      - 'node-kit-linux-*.tar.gz'
+      - 'node-kit-linux-*.tar.gz.sha256'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    name: Node kit (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      RAI_VERSION: '0.6.7'
+      KIT: node-kit-linux-${{ matrix.arch }}-0.6.7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify and unpack the kit
+        run: |
+          sha256sum -c "$KIT.tar.gz.sha256"
+          tar xzf "$KIT.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/$KIT"
+          sha256sum -c SHA256SUMS.txt
+          test -x start-node.sh && test -x bins/holochain && test -x bins/hc
+          ./bins/holochain --version
+          ./bins/hc --version
+      - name: Prepare an identity and start the runtime
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -eu
+          umask 077
+          mkdir private
+          head -c 24 /dev/urandom | base64 > private/password
+          export RAI_NODE_DIR="$RUNNER_TEMP/node-data" RAI_NODE_PASSWORD_FILE="$RUNNER_TEMP/private/password"
+          RAI_ACK_RECOVERY_LOSS=YES "./$KIT/start-node.sh" prepare private/recovery.txt
+          test -s private/recovery.txt
+          timeout 300 "./$KIT/start-node.sh" status < /dev/null | tee status.json
+          node -e '
+            const fs = require("node:fs"), crypto = require("node:crypto");
+            const s = JSON.parse(fs.readFileSync("status.json", "utf8"));
+            const want = crypto.createHash("sha256").update(fs.readFileSync(process.env.KIT + "/rai_community.wasm")).digest("hex");
+            if (s.runtime !== "running" || s.joined !== false) throw Error("unexpected status");
+            if (s.coordinator_sha256 !== want) throw Error("coordinator was not installed from the kit");
+            console.log("runtime started, coordinator " + want);'
+          # A second start must reuse the profile and skip the coordinator update.
+          timeout 300 "./$KIT/start-node.sh" status < /dev/null
+      - name: Upload runtime log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-kit-log-${{ matrix.arch }}
+          path: ${{ runner.temp }}/node-data/last-runtime.log
+          if-no-files-found: ignore

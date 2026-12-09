@@ -2,7 +2,7 @@ name: Build Linux DEB packages
 
 on:
   push:
-    branches: [main, linux-deb]
+    branches: [main, linux-deb, linux-0.6.7]
     paths:
       - '.github/workflows/linux-deb.yml'
       - 'linux-build-input-*.zip'
@@ -28,7 +28,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
-      RAI_VERSION: '0.6.4'
+      RAI_VERSION: '0.6.7'
       DEB_ARCH: ${{ matrix.deb_arch }}
     steps:
       - uses: actions/checkout@v6

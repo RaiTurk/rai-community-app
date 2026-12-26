@@ -2,19 +2,19 @@
 
 Rai Community is a desktop app for people who want to help Holochain grow. Members join one shared community, follow announcements and keep the network alive by leaving the app open. The home screen shows how long the community has stayed online without a break and how many devices are holding it right now.
 
-It runs on [Holochain](https://www.holochain.org/) 0.7.3 (the Mac build is still on 0.7.2). There is no central server that holds the data: members' devices keep copies of the community records and check each other's work.
+It runs on [Holochain](https://www.holochain.org/) 0.7.3. There is no central server that holds the data: members' devices keep copies of the community records and check each other's work.
 
 This is an independent community project. It is not an official Holochain release and is not affiliated with the Holochain Foundation.
 
 ## Download
 
-Choose the community test build for your computer: [Windows 0.6.10](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.10), [Linux 0.6.10](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.10-linux) or [macOS 0.6.9](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9-macos). The macOS build of 0.6.10 is not out yet. All of them use the same network.
+Choose the 0.6.10 community test build for [Windows](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.10), [macOS](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.10-macos), or [Linux](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.10-linux).
 
 | Computer | File |
 |---|---|
 | Windows 10 or 11 (x64) | `org.raicommunity.next-0.6.10-setup.exe` |
-| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.9-macOS-arm64.zip` |
-| Mac with an Intel processor | `Rai-Community-0.6.9-macOS-x64.zip` |
+| Mac with Apple Silicon (M1 or later) | `Rai-Community-0.6.10-macOS-arm64.zip` |
+| Mac with an Intel processor | `Rai-Community-0.6.10-macOS-x64.zip` |
 | Linux, 64-bit Intel or AMD (Debian, Ubuntu, Kali) | `rai-community_0.6.10_amd64.deb` |
 | Linux, 64-bit ARM (Debian, Ubuntu) | `rai-community_0.6.10_arm64.deb` |
 

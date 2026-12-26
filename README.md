@@ -49,7 +49,7 @@ These are test builds.
 
 ## Volunteer node
 
-For an always-on machine without the desktop app (a home server, a Raspberry Pi with a 64-bit OS), the [Linux 0.6.9 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.9-linux) has headless node kits for x64 and arm64. They need Node.js 24 or later; the guide and a systemd example are inside each kit. A node joins as its own member, separate from your desktop app. The kits were checked on Ubuntu 24.04 in GitHub Actions and have not run on a real home server yet.
+For an always-on machine without the desktop app (a home server, a Raspberry Pi with a 64-bit OS), the [Linux 0.6.10 release](https://github.com/RaiTurk/rai-community-app/releases/tag/v0.6.10-linux) has headless node kits for x64 and arm64. They need Node.js 24 or later; the guide and a systemd example are inside each kit. A node joins as its own member, separate from your desktop app. The kits were checked on Ubuntu 24.04 in GitHub Actions and have not run on a real home server yet.
 
 ## Antivirus warnings
 

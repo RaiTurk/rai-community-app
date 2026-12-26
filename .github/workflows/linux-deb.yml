@@ -2,11 +2,12 @@ name: Build Linux DEB packages
 
 on:
   push:
-    branches: [main, linux-deb, linux-0.6.9]
+    branches: [linux-0.6.10]
     paths:
       - '.github/workflows/linux-deb.yml'
       - 'linux-build-input-*.zip'
       - 'linux-build-input-*.zip.sha256'
+      - 'smoke-cat.cjs'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +29,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
-      RAI_VERSION: '0.6.9'
+      RAI_VERSION: '0.6.10'
       DEB_ARCH: ${{ matrix.deb_arch }}
     steps:
       - uses: actions/checkout@v6
@@ -59,11 +60,15 @@ jobs:
           test "$(stat -c '%a %U %G' /opt/rai-community/chrome-sandbox)" = '4755 root root'
           /opt/rai-community/resources/assets/holochain --version
           /opt/rai-community/resources/assets/lair-keystore --version
+          sha256sum /opt/rai-community/resources/assets/{holochain,lair-keystore,rai-cat.happ,rai-community.happ,rai_community.wasm}
           dbus-run-session -- xvfb-run -a bash build-input/smoke-desktop.sh
       - name: Check setup, signing and profile persistence
         run: |
           node build-input/smoke-runtime.cjs /opt/rai-community/rai-community /opt/rai-community/resources/assets "out/SMOKE-linux-${DEB_ARCH}.json"
-          (cd out && sha256sum -c ./*.deb.sha256)
+          cat "out/SMOKE-linux-${DEB_ARCH}.json"
+          (cd out && sha256sum -c ./*.deb.sha256 && cat ./*.deb.sha256)
+      - name: Check that the cat starts, answers and comes back after a restart
+        run: node smoke-cat.cjs /opt/rai-community/rai-community /opt/rai-community/resources/assets build-input
       - uses: actions/upload-artifact@v7
         with:
           name: Rai-Community-Linux-${{ matrix.deb_arch }}
@@ -73,3 +78,23 @@ jobs:
             out/SMOKE-linux-*.json
           compression-level: 0
           if-no-files-found: error
+  draft:
+    name: Draft release (not public)
+    needs: deb
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      RAI_VERSION: '0.6.10'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Rai-Community-Linux-*
+          path: release-files
+          merge-multiple: true
+      - name: Create a draft prerelease only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release-files && sha256sum -c ./*.deb.sha256)
+          gh release create "v${RAI_VERSION}-linux" release-files/*.deb release-files/*.deb.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Rai Community ${RAI_VERSION} for Linux" --notes 'Draft. Not released yet.'
